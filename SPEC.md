@@ -1,0 +1,2 @@
+# Startup Financial Intelligence
+Create and persist synthetic scenarios. Link 24 monthly income, cash flow and balance sheet statements using receivables, debt, capital spending and depreciation. Model customer cohorts, retention, burn, cash exhaustion, equity rounds, dilution and outliers. Support concurrent saves, local API and keyboard-accessible React comparisons. Check accounting identities, benchmark populated books, release offline with locked dependencies.
