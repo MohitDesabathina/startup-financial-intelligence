@@ -1,0 +1,2 @@
+# Model
+A deterministic integer-cent forecast rolls cash, receivables, debt, retained earnings and equipment forward. Revenue comes from surviving cohorts. Collections lag billing. Financing adds equity and cash without affecting earnings. Persist an immutable input and output pair under a request ID and check its digest on retrieval. SQLite WAL serializes inserts. No external account or payment integrations.
