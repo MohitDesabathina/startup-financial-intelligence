@@ -1,0 +1,1 @@
+Synthetic assumptions only. Python PSF, SQLite public domain, FastAPI and React MIT, Uvicorn BSD-3-Clause. React 18.3.1 UMD files hash-pinned in setup.py. Python versions in requirements.lock. No dependency binaries in source ZIP. OSV results in evidence/osv.csv.
