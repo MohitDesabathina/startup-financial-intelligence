@@ -31,6 +31,12 @@ def test_bridge_gap_not_hidden_by_eventual_injection():
         assert stressed == row["cash"] - (400000000 if 4 <= row["month"] < 7 else 0)
 
 
+def test_absent_funding_and_extreme_retention():
+    result = forecast(trial(new=0, churn=100, round=0))
+    assert result["liquidity"]["breakEvenMonth"] is None
+    assert result["liquidity"]["preFundingGap"] == result["liquidity"]["shortfall"]
+    assert all(s["fundingMonth"] is None and s["churn"] == 100 for s in result["stress"])
+    assert all(s["cash"] == [row["cash"] for row in result["months"]] for s in result["stress"])
 
 
 
