@@ -39,4 +39,32 @@ def test_absent_funding_and_extreme_retention():
     assert all(s["cash"] == [row["cash"] for row in result["months"]] for s in result["stress"])
 
 
+def test_signed_cash_and_retention_identities():
+    rng = Random(2402)
+    for _ in range(60):
+        c = trial(new=rng.randint(0, 5000), churn=rng.randint(0, 100),
+                  price=rng.randint(1, 10000), payroll=rng.randint(0, 1000000),
+                  spike=rng.randint(0, 1000000), round=rng.randint(0, 10000000))
+        row = forecast(c)
+        bridge, stats, months = row["waterfall"], row["liquidity"], row["months"]
+        assert sum(v for k,v in bridge.items() if k != "closing") == bridge["closing"]
+        assert bridge["closing"] == stats["closingCash"] == months[-1]["cash"]
+        assert bridge["capex"] == -2400000 and bridge["principal"] == -4800000
+        assert bridge["funding"] == c.round * 100
+        assert all(type(v) is int and abs(v) < 2**53 for v in bridge.values())
+        retention = Fraction(100-c.churn, 100)
+        expected = [int(c.new * retention**age + Fraction(1, 2)) for age in range(24)]
+        for i, m in enumerate(months):
+            assert m["customers"] == sum(expected[:i+1])
+            assert m["revenue"] == m["customers"] * c.price * 100
+            prior_ar = months[i-1]["ar"] if i else 0
+            assert m["operations"] == prior_ar + m["revenue"] - m["ar"] - m["expenses"] - m["interest"]
+        fixed = (c.payroll + 6500 + 1000) * 100 + 2000
+        n = stats["breakEvenCustomers"]
+        assert (n-1) * c.price * 80 < fixed <= n * c.price * 80
+        assert stats["feasible"] == (months[-1]["customers"] >= n)
+        for scenario in row["stress"]:
+            assert scenario["minimumCash"] == min(scenario["cash"])
+            assert scenario["shortfall"] == max(0, -min(scenario["cash"]))
+            assert scenario["cash"][scenario["minimumMonth"]-1] == scenario["minimumCash"]
 
