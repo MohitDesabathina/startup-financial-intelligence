@@ -54,6 +54,14 @@ async def storage(request,exc):
 def recent():
     return app.state.registry.recent()
 
+@app.get("/runs/{key}")
+def fetch(key:str):
+    if not re.fullmatch(r"[0-9a-f]{32}", key):
+        raise HTTPException(404)
+    row=app.state.registry.get(key)
+    if not row:
+        raise HTTPException(404)
+    return row
 
 
 if __name__=="__main__":
