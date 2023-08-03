@@ -63,6 +63,14 @@ def fetch(key:str):
         raise HTTPException(404)
     return row
 
+@app.post("/runs")
+def run(config:Config,x_lab:str=Header("")):
+    if x_lab!="local":
+        raise HTTPException(403)
+    try:
+        return app.state.registry.run(config)
+    except Conflict:
+        raise HTTPException(409,"Conflicting request ID")
 
 if __name__=="__main__":
     with socket.socket() as sock:
