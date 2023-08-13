@@ -49,6 +49,9 @@ async def invalid(request, exc):
 async def storage(request,exc):
     return JSONResponse(status_code=503,content={"detail":"Storage unavailable. Check lock and registry integrity."})
 
+@app.get("/")
+def home():
+    return FileResponse(ROOT/"static/index.html")
 
 @app.get("/runs")
 def recent():
