@@ -22,6 +22,14 @@ def test_statements():
             assert m["income"]==m["revenue"]-m["expenses"]-m["interest"]-m["depreciation"]
             prev=m["cash"]
 
+def test_round_and_flags():
+    base=forecast(case())
+    assert base["cap"]["investor"]==pytest.approx(.1)
+    assert sum(base["cap"].values())==pytest.approx(1)
+    assert base["months"][5]["anomaly"]
+    assert base["months"][1]["cohort_sales"]==[342000,360000]
+    assert forecast(case(new=0,round=0))["exhausted"]==7
+    assert forecast(case(churn=100))["months"][-1]["cohort_sales"][:-1]==[0]*23
 
 
 
