@@ -31,6 +31,14 @@ def test_round_and_flags():
     assert forecast(case(new=0,round=0))["exhausted"]==7
     assert forecast(case(churn=100))["months"][-1]["cohort_sales"][:-1]==[0]*23
 
+def test_conflict(tmp_path):
+    store=Registry(tmp_path/"runs.db")
+    with ThreadPoolExecutor(6) as workers:
+        results=list(workers.map(store.run,[case()]*12))
+    assert all(row==results[0] for row in results)
+    assert len(store.recent())==1
+    with pytest.raises(ValueError):
+        store.run(case(price=21))
 
 
 
