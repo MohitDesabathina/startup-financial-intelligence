@@ -40,6 +40,19 @@ def test_conflict(tmp_path):
     with pytest.raises(ValueError):
         store.run(case(price=21))
 
+def test_lock_and_damage(tmp_path):
+    store=Registry(tmp_path/"runs.db")
+    store.run(case())
+    with closing(store.connect()) as db:
+        db.execute("begin immediate")
+        with pytest.raises(sqlite3.OperationalError):
+            store.run(case(2))
+        db.rollback()
+        db.execute("update runs set payload='x'")
+        db.commit()
+    with pytest.raises(sqlite3.DatabaseError):
+        store.get(case().key)
+    assert store.get(case(2).key) is None
 
 
 
