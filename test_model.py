@@ -54,5 +54,14 @@ def test_lock_and_damage(tmp_path):
         store.get(case().key)
     assert store.get(case(2).key) is None
 
+def test_api(tmp_path,monkeypatch):
+    import server
+    (tmp_path/".runtime").mkdir()
+    monkeypatch.setattr(server,"ROOT",tmp_path)
+    with TestClient(app) as client:
+        body=case().model_dump()
+        assert client.post("/runs",json=body).status_code==403
+        assert client.post("/runs",json={**body,"new":-1},headers={"X-Lab":"local"}).status_code==422
+        assert client.post("/runs",json=body,headers={"X-Lab":"local"}).status_code==200
 
 
