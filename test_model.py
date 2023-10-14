@@ -64,4 +64,10 @@ def test_api(tmp_path,monkeypatch):
         assert client.post("/runs",json={**body,"new":-1},headers={"X-Lab":"local"}).status_code==422
         assert client.post("/runs",json=body,headers={"X-Lab":"local"}).status_code==200
 
+@pytest.mark.skipif(os.getenv("RUNWAY_SUITE")=="fast",reason="populated scenario archive")
+def test_populated(tmp_path):
+    store=Registry(tmp_path/"scenario.db")
+    for i in range(500):store.run(case(i,new=i))
+    assert len(store.recent())==40
+    assert store.get(case(0).key)["months"][0]["revenue"]==0
 
