@@ -29,6 +29,25 @@ def test_snapshot_rejects_metadata_changes(tmp_path, column):
         store.recent()
 
 
+def test_legacy_snapshot_is_immutable(tmp_path, monkeypatch):
+    import json
+    import hashlib
+    store = registry.Registry(tmp_path / "runs.sqlite")
+    scenario = Config(key="a" * 32)
+    inputs = scenario.model_dump(include=registry.LEGACY_FIELDS)
+    result = registry.forecast(scenario)
+    legacy = {"id": scenario.key, "inputs": inputs,
+              **{k: result[k] for k in ("months", "cap", "exhausted")}}
+    legacy["months"] = [{k: v for k,v in m.items() if k != "customers"} for m in legacy["months"]]
+    raw = json.dumps(legacy, sort_keys=True)
+    digest = hashlib.sha256(raw.encode()).hexdigest()
+    with closing(store.connect()) as db, db:
+        db.execute("insert into runs values (?,?,?,?)", (scenario.key, scenario.name, raw, digest))
+    monkeypatch.setattr(registry, "forecast", lambda _: pytest.fail("recomputed old run"))
+    assert store.get(scenario.key) == legacy
+    assert store.run(scenario) == legacy
+    with closing(store.connect()) as db:
+        assert db.execute("select payload,digest from runs").fetchone() == (raw, digest)
 
 
 
