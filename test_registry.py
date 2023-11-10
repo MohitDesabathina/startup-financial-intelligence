@@ -50,4 +50,24 @@ def test_legacy_snapshot_is_immutable(tmp_path, monkeypatch):
         assert db.execute("select payload,digest from runs").fetchone() == (raw, digest)
 
 
+def test_private_errors_and_conflicting_requests(tmp_path, monkeypatch):
+    (tmp_path / ".runtime").mkdir()
+    monkeypatch.setattr(server, "ROOT", tmp_path)
+    with TestClient(server.app) as client:
+        headers = {"X-Lab":"local"}
+        body = {"key":"a" * 32, "name":"Internal"}
+        response = client.post("/runs", json=body, headers=headers)
+        assert response.status_code == 200
+        assert response.headers["cache-control"] == "no-store"
+        assert response.headers["x-frame-options"] == "DENY"
+        assert client.post("/runs", json={**body, "price":222}, headers=headers).status_code == 409
+        error = client.post("/runs", json={**body, "key":"private-name"}, headers=headers)
+        assert error.status_code == 422
+        assert "private-name" not in error.text
+        assert client.get("/runs/nope").status_code == 404
+        with closing(server.app.state.registry.connect()) as db, db:
+            db.execute("update runs set name='different'")
+        error = client.get("/runs")
+        assert error.status_code == 503
+        assert "Internal" not in error.text
 
