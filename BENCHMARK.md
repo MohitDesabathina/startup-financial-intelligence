@@ -1,0 +1,2 @@
+# Scenario saves
+Run .venv/Scripts/python.exe bench.py. Windows x64 Core i5-12500T, Python 3.14.11, SQLite WAL. Create 1,000 populated 24-month forecasts then measure 500 more with variable acquisition counts. Includes model, JSON serialization, hashing, insert, readback and commit. Excludes HTTP. Raw nanoseconds in evidence/hot.csv. Sorted nearest ranks 250, 475, 495 give p50 19.5500 ms, p95 45.6507 ms, p99 77.1317 ms. Single writer, one run.
