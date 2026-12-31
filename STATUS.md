@@ -1,3 +1,5 @@
+> **Historical development log.** Checkpoints, pending tasks and artifact paths refer to the local builds described below. Files mentioned here may be absent from this checkout. See the [README](README.md) for usage instructions and notes on reconstructed dates.
+
 # IMPLEMENTING | New Python application. Next resolve dependencies and test core model.
 Python 3.14.11 setup.py 23 pinned packages and React 18.3.1 exit 0 evidence/setup.log. Implemented model, registry, FastAPI, and tests. Next verify.bat full.
 verify.bat full 6 passed 1 httpx deprecation warning in 15.51s evidence/full.log. OSV 25 checked. Next UI and restart.

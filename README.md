@@ -1,4 +1,11 @@
-# Runway
+# Runway · Startup Financial Intelligence
+
+Model a startup’s cash needs from customer cohorts, billing and collection delays. The Python forecast keeps amounts in integer cents and separates financing inflows from earnings, so positive profit can still coincide with a cash shortfall.
+
+[Implementation](simulation.py) · [Tests](test_liquidity.py) · [Architecture](ARCHITECTURE.md) · [Benchmark](BENCHMARK.md)
+
+## Local setup
+
 Windows x64 with Python 3.14.11. Set PYTHON to the pinned interpreter, run setup.bat, verify.bat fast, verify.bat full and run.bat. Open the printed loopback URL and stop with Ctrl+C. Mac scripts use sh setup.sh, sh verify.sh fast, sh verify.sh full and sh run.sh. macOS not runtime-verified. The lock only covers the resolved Windows wheels. Platform-specific dependencies may need additional Mac hashes.
 Use setup.bat offline after restoring verified .runtime/vendor and .runtime/wheels. On checksum failure preserve the damaged cache for inspection and restore a separate known good copy. Reproduce release.ps1 with Git, PowerShell 7, Edge and PYTHON configured. The simulator is intended for one trusted workstation without authentication. Back up .runtime after shutdown. Preserve damaged databases and restore a known good copy separately.
 
@@ -7,3 +14,7 @@ Synthetic company with opening cash $350,000 and debt $50,000. Monthly cost is p
 
 ## Cohort retention and revenue forecasts
 Forecast v2 calculates each cohort as original subscribers × (1 − monthly churn) raised to age in months, rounded half up at that age. Funding delay moves month 4 to 7. Acquisition stress rounds 75% of new customers half up. Churn stress adds five percentage points capped at 100%. Combined stress applies all three. No scenario probabilities are assumed. Compare a scenario against another saved forecast or a stress path, choose a month and inspect the cash bridge. CSV exports the scenario. Pre-funding gap covers month ends before the raise, or the full horizon with no raise. Break-even subscribers use month 24 fixed costs, interest and depreciation divided by per-customer gross profit, rounded up. Saved older scenarios keep their original calculations.
+
+## Project history
+
+Some Git dates represent reconstructed portfolio milestones and may differ from actual development dates. [Development notes](STATUS.md) record local checks and limitations.
