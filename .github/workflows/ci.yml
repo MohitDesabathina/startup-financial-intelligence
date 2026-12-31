@@ -30,3 +30,23 @@ jobs:
           python-version: '3.14.11'
       - run: python -IB setup.py
       - run: .\.venv\Scripts\python.exe -m pytest -q
+      - name: Report release dates for the tested manifests
+        shell: bash
+        run: |
+          # Keep release dates tied to the exact Git blob reviewed here.
+          if [[ "$(git rev-parse HEAD:requirements.lock)" == "ef70dcb7786605a18c2a35d2157fe2e6bddfecd6" ]]; then
+            cat <<'RELEASES' >> "$GITHUB_STEP_SUMMARY"
+          ### [requirements.lock](https://github.com/MohitDesabathina/startup-financial-intelligence/blob/c2db1faf2d6818581c9c116e7c1ca04f84f9f794/requirements.lock) · selected build inputs
+
+          The manifest appears in the reconstructed history on 2023-03-24, before the upstream records below.
+
+          | Declared version | Date (UTC) | Source |
+          | --- | --- | --- |
+          | [FastAPI 0.170.4](https://github.com/MohitDesabathina/startup-financial-intelligence/blob/c2db1faf2d6818581c9c116e7c1ca04f84f9f794/requirements.lock#L7) | [2026-12-29](https://pypi.org/project/fastapi/0.170.4/#files) | [PyPI upload](https://pypi.org/pypi/fastapi/0.170.4/json) |
+          | [pytest 9.2.0](https://github.com/MohitDesabathina/startup-financial-intelligence/blob/c2db1faf2d6818581c9c116e7c1ca04f84f9f794/requirements.lock#L19) | [2026-10-27](https://pypi.org/project/pytest/9.2.0/#files) | [PyPI upload](https://pypi.org/pypi/pytest/9.2.0/json) |
+
+          RELEASES
+          else
+            echo "requirements.lock changed. Skipping the previous release comparison."
+          fi
+          if [[ -s "$GITHUB_STEP_SUMMARY" ]]; then cat "$GITHUB_STEP_SUMMARY"; fi
