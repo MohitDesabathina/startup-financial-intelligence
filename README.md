@@ -2,7 +2,11 @@
 
 Model a startup’s cash needs from customer cohorts, billing and collection delays. The Python forecast keeps amounts in integer cents and separates financing inflows from earnings, so positive profit can still coincide with a cash shortfall.
 
-[Implementation](simulation.py) · [Tests](test_liquidity.py) · [Architecture](ARCHITECTURE.md) · [Benchmark](BENCHMARK.md)
+[Implementation](simulation.py) · [Tests](test_liquidity.py) · [Architecture](ARCHITECTURE.md) · [Benchmark](BENCHMARK.md) · [CI runs](https://github.com/MohitDesabathina/startup-financial-intelligence/actions/workflows/ci.yml)
+
+[Regression test](https://github.com/MohitDesabathina/startup-financial-intelligence/blob/b094938e69dd6cc08592c01099aa21b1e2b3e5d0/test_liquidity.py#L20) · A later funding round must not hide an earlier cash shortfall.
+
+> **Project history.** Published on GitHub in December 2026. The commit history includes reconstructed milestones. [Development notes](STATUS.md) explain the dates and the scope of the tests.
 
 ## Local setup
 
@@ -14,7 +18,3 @@ Synthetic company with opening cash $350,000 and debt $50,000. Monthly cost is p
 
 ## Cohort retention and revenue forecasts
 Forecast v2 calculates each cohort as original subscribers × (1 − monthly churn) raised to age in months, rounded half up at that age. Funding delay moves month 4 to 7. Acquisition stress rounds 75% of new customers half up. Churn stress adds five percentage points capped at 100%. Combined stress applies all three. No scenario probabilities are assumed. Compare a scenario against another saved forecast or a stress path, choose a month and inspect the cash bridge. CSV exports the scenario. Pre-funding gap covers month ends before the raise, or the full horizon with no raise. Break-even subscribers use month 24 fixed costs, interest and depreciation divided by per-customer gross profit, rounded up. Saved older scenarios keep their original calculations.
-
-## Project history
-
-Some Git dates represent reconstructed portfolio milestones and may differ from actual development dates. [Development notes](STATUS.md) record local checks and limitations.
